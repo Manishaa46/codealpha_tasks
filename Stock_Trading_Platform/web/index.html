@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexTrade — Stock Trading Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">📈</div>
+      <div>
+        <h1>ApexTrade</h1>
+        <p class="subtitle">Java OOP Stock Trading &amp; Portfolio Simulator</p>
+      </div>
+      <span class="status-pill"><span class="dot"></span> Market Live · Persisted</span>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" id="themeBtn">☀️ Theme</button>
+      <button class="btn btn-secondary" id="autoTickBtn">▶ Auto-Tick: OFF</button>
+      <button class="btn btn-primary" id="tickBtn">⚡ Next Market Tick</button>
+      <button class="btn btn-danger-ghost" id="resetBtn">↺ Reset Portfolio</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Row -->
+    <section class="kpi-grid">
+      <article class="kpi-card">
+        <span class="kpi-label">Total Equity</span>
+        <div class="kpi-value" id="kpiEquity">$10,000.00</div>
+        <div class="kpi-meta" id="kpiTrader">Trader: Alex Mercer</div>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Available Cash</span>
+        <div class="kpi-value" id="kpiCash">$10,000.00</div>
+        <div class="kpi-meta">Buying power</div>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Invested Value</span>
+        <div class="kpi-value" id="kpiHoldingsVal">$0.00</div>
+        <div class="kpi-meta" id="kpiPositionsCount">0 active positions</div>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Total Return (P&amp;L)</span>
+        <div class="kpi-value" id="kpiReturn">$0.00</div>
+        <div class="kpi-meta" id="kpiReturnPct">0.00% all-time</div>
+      </article>
+    </section>
+
+    <section class="main-grid">
+      <!-- Left Column: Performance Chart + Market Watchlist -->
+      <div class="left-col">
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Portfolio Performance Over Time</h2>
+              <p class="panel-sub">Tracks total equity across market ticks and trades</p>
+            </div>
+            <span class="badge-muted" id="snapCount">1 snapshot</span>
+          </div>
+          <div class="chart-wrap" id="perfChartWrap">
+            <svg id="perfChart" viewBox="0 0 700 200" preserveAspectRatio="none"></svg>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Market Data</h2>
+              <p class="panel-sub">Click any stock to load it into the Order Ticket</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Symbol</th>
+                  <th>Price</th>
+                  <th>Change</th>
+                  <th>Day Range</th>
+                  <th>Trend</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="marketBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <!-- Right Column: Order Ticket + Holdings / Transactions -->
+      <div class="right-col">
+        <article class="panel order-panel">
+          <h2>Order Ticket</h2>
+          <div class="side-tabs">
+            <button type="button" class="side-tab active buy" id="tabBuy">BUY</button>
+            <button type="button" class="side-tab sell" id="tabSell">SELL</button>
+          </div>
+
+          <form id="orderForm">
+            <div class="form-group">
+              <label for="orderSymbol">Stock Symbol</label>
+              <select id="orderSymbol"></select>
+            </div>
+
+            <div class="quote-strip">
+              <span>Market Price: <strong id="orderPrice">$0.00</strong></span>
+              <span id="orderCapacity">Max: 0 shares</span>
+            </div>
+
+            <div class="form-group">
+              <label for="orderShares">Quantity (Shares)</label>
+              <input type="number" id="orderShares" min="1" step="1" value="5" required />
+            </div>
+
+            <div class="order-summary">
+              <span>Estimated Total</span>
+              <strong id="orderTotal">$0.00</strong>
+            </div>
+
+            <button type="submit" class="btn btn-primary full-width" id="submitOrderBtn">
+              Place BUY Order
+            </button>
+          </form>
+        </article>
+
+        <article class="panel">
+          <div class="sub-tabs">
+            <button type="button" class="sub-tab active" id="viewHoldingsBtn">Holdings</button>
+            <button type="button" class="sub-tab" id="viewTxBtn">Transactions</button>
+          </div>
+
+          <div id="holdingsView">
+            <div id="holdingsList" class="stack-list"></div>
+          </div>
+          <div id="txView" hidden>
+            <div id="txList" class="stack-list"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GradePulse — Student Grade Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 3L2 8l10 5 10-5-10-5z"/>
+          <path d="M6 10.5v5.5c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5v-5.5"/>
+        </svg>
+      </div>
+      <div>
+        <h1>GradePulse</h1>
+        <p class="subtitle">Student Grade Tracker &amp; Analytics</p>
+      </div>
+      <span class="status-pill" id="backendStatus" title="Connected to Java HttpServer">
+        <span class="dot"></span> Java Backend Live
+      </span>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" id="themeToggleBtn" title="Toggle Light/Dark Theme">
+        <span id="themeIcon">☀️</span> Theme
+      </button>
+      <button class="btn btn-ghost" id="seedBtn" title="Load sample students">
+        ✨ Sample Data
+      </button>
+      <button class="btn btn-ghost" id="exportCsvBtn">
+        ⬇ Export CSV
+      </button>
+      <button class="btn btn-secondary" id="reportBtn">
+        📊 Summary Report
+      </button>
+      <button class="btn btn-primary" id="addStudentBtn">
+        + Add Student
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Cards -->
+    <section class="kpi-grid" aria-label="Class Statistics">
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Class Average</span>
+          <span class="kpi-icon accent-indigo">📈</span>
+        </div>
+        <div class="kpi-value" id="kpiAvg">0.00%</div>
+        <div class="kpi-meta" id="kpiPassRate">Pass Rate: 0.0%</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Highest Score</span>
+          <span class="kpi-icon accent-emerald">🏆</span>
+        </div>
+        <div class="kpi-value" id="kpiHigh">0.00</div>
+        <div class="kpi-meta" id="kpiHighName">Top Student: —</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Lowest Score</span>
+          <span class="kpi-icon accent-amber">📉</span>
+        </div>
+        <div class="kpi-value" id="kpiLow">0.00</div>
+        <div class="kpi-meta" id="kpiLowName">Needs Support: —</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Total Students</span>
+          <span class="kpi-icon accent-sky">🎓</span>
+        </div>
+        <div class="kpi-value" id="kpiCount">0</div>
+        <div class="kpi-meta" id="kpiTotalGrades">0 recorded scores</div>
+      </article>
+    </section>
+
+    <!-- Distribution + Controls -->
+    <section class="panel distribution-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Grade Distribution</h2>
+          <p class="panel-sub">Breakdown of student letter grades across the class</p>
+        </div>
+      </div>
+      <div class="dist-bars" id="distBars">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- Student Roster -->
+    <section class="panel roster-panel">
+      <div class="roster-toolbar">
+        <div>
+          <h2>Student Roster</h2>
+          <p class="panel-sub" id="rosterCountLabel">Showing 0 students</p>
+        </div>
+
+        <div class="toolbar-controls">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="Search name or roll no..." />
+          </div>
+
+          <select id="gradeFilter" aria-label="Filter by grade">
+            <option value="ALL">All Grades</option>
+            <option value="A">Grade A (90+)</option>
+            <option value="B">Grade B (80–89)</option>
+            <option value="C">Grade C (70–79)</option>
+            <option value="D">Grade D (60–69)</option>
+            <option value="F">Grade F (&lt;60)</option>
+          </select>
+
+          <select id="sortSelect" aria-label="Sort students">
+            <option value="avg-desc">Average: High → Low</option>
+            <option value="avg-asc">Average: Low → High</option>
+            <option value="name-asc">Name: A → Z</option>
+            <option value="id-asc">ID: Ascending</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="student-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Subjects &amp; Scores</th>
+              <th>Average</th>
+              <th>Highest</th>
+              <th>Lowest</th>
+              <th>Grade</th>
+              <th class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studentTableBody">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-emoji">📚</div>
+        <h3>No students match your view</h3>
+        <p>Add a new student or load sample data to get started.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Student Modal -->
+  <div class="modal-backdrop" id="studentModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add Student</h3>
+        <button class="icon-btn" id="closeStudentModal" aria-label="Close">✕</button>
+      </div>
+      <form id="studentForm">
+        <input type="hidden" id="editStudentId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="studentName">Full Name *</label>
+            <input type="text" id="studentName" required placeholder="e.g., Priya Nair" />
+          </div>
+          <div class="form-group">
+            <label for="studentRoll">Roll Number</label>
+            <input type="text" id="studentRoll" placeholder="e.g., CS-106" />
+          </div>
+        </div>
+
+        <div class="grades-section">
+          <div class="grades-header">
+            <label>Subjects &amp; Scores (0–100)</label>
+            <button type="button" class="btn btn-sm btn-ghost" id="addSubjectRowBtn">+ Add Subject</button>
+          </div>
+          <div id="subjectRows" class="subject-rows"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelStudentModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveStudentBtn">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quick Add Score Modal -->
+  <div class="modal-backdrop" id="quickScoreModal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="quickScoreTitle">Add Score</h3>
+        <button class="icon-btn" id="closeQuickModal" aria-label="Close">✕</button>
+      </div>
+      <form id="quickScoreForm">
+        <input type="hidden" id="quickStudentId" />
+        <div class="form-group">
+          <label for="quickSubject">Subject Name *</label>
+          <input type="text" id="quickSubject" required placeholder="e.g., Algorithms" />
+        </div>
+        <div class="form-group">
+          <label for="quickScore">Score (0–100) *</label>
+          <input type="number" id="quickScore" required min="0" max="100" step="0.1" placeholder="88.5" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelQuickModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Score</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Summary Report Modal -->
+  <div class="modal-backdrop" id="reportModal" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Official Summary Report</h3>
+        <button class="icon-btn" id="closeReportModal" aria-label="Close">✕</button>
+      </div>
+      <div class="report-body">
+        <pre id="reportText" class="report-pre"></pre>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="copyReportBtn">📋 Copy Report</button>
+        <button type="button" class="btn btn-primary" id="printReportBtn">🖨️ Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
